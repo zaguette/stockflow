@@ -70,3 +70,86 @@ export async function listarProdutos(req, res) {
     });
   }
 }
+
+export async function editarProduto(req, res) {
+  try {
+    const { id } = req.params;
+    const { nome, descricao, quantidade, preco } = req.body;
+
+    if (
+      !nome ||
+      !nome.trim() ||
+      !Number.isInteger(quantidade) ||
+      quantidade < 0 ||
+      !Number.isFinite(Number(preco)) ||
+      Number(preco) < 0
+    ) {
+      return res.status(400).json({
+        mensagem: "Verifique os dados informados.",
+      });
+    }
+
+    const resultado = await prisma.produto.updateMany({
+      where: {
+        id,
+        usuarioId: req.usuarioId,
+      },
+      data: {
+        nome: nome.trim(),
+        descricao: descricao?.trim() || null,
+        quantidade,
+        preco: Number(preco),
+      },
+    });
+
+    if (resultado.count === 0) {
+      return res.status(404).json({
+        mensagem: "Produto não encontrado.",
+      });
+    }
+
+    const produto = await prisma.produto.findUnique({
+      where: { id },
+    });
+
+    return res.status(200).json({
+      mensagem: "Produto atualizado com sucesso!",
+      produto,
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      mensagem: "Erro ao editar produto.",
+    });
+  }
+}
+
+export async function excluirProduto(req, res) {
+  try {
+    const { id } = req.params;
+
+    const resultado = await prisma.produto.deleteMany({
+      where: {
+        id,
+        usuarioId: req.usuarioId,
+      },
+    });
+
+    if (resultado.count === 0) {
+      return res.status(404).json({
+        mensagem: "Produto não encontrado.",
+      });
+    }
+
+    return res.status(200).json({
+      mensagem: "Produto excluído com sucesso!",
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      mensagem: "Erro ao excluir produto.",
+    });
+  }
+}

@@ -4,6 +4,7 @@ import cors from "cors";
 import "dotenv/config";
 import authRoutes from "./routes/authRoutes.js";
 import produtoRoutes from "./routes/produtoRoutes.js";
+import movimentacaoRoutes from "./routes/movimentacaoRoutes.js";
 
 const app = express();
 
@@ -11,6 +12,7 @@ app.use(cors());
 app.use(express.json());
 app.use("/api/produtos", produtoRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/movimentacoes", movimentacaoRoutes);
 
 app.get("/", (req, res) => {
   res.status(200).json({

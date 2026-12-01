@@ -1,6 +1,8 @@
 
+
 import { useState } from "react";
 import api from "./services/api";
+import Produtos from "./components/Produtos.jsx";
 
 function App() {
   const [modo, setModo] = useState("login");
@@ -9,6 +11,10 @@ function App() {
   const [senha, setSenha] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [carregando, setCarregando] = useState(false);
+
+  const [autenticado, setAutenticado] = useState(
+    Boolean(localStorage.getItem("stockflow_token"))
+  );
 
   async function enviarFormulario(event) {
     event.preventDefault();
@@ -39,6 +45,7 @@ function App() {
           JSON.stringify(resposta.data.usuario)
         );
 
+        setAutenticado(true);
         setMensagem(`Bem-vindo(a), ${resposta.data.usuario.nome}!`);
         setSenha("");
       }
@@ -50,6 +57,18 @@ function App() {
     } finally {
       setCarregando(false);
     }
+  }
+
+  if (autenticado) {
+    return (
+      <Produtos
+        aoSair={() => {
+          localStorage.removeItem("stockflow_token");
+          localStorage.removeItem("stockflow_usuario");
+          setAutenticado(false);
+        }}
+      />
+    );
   }
 
   return (
@@ -76,7 +95,7 @@ function App() {
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
                 required
-                className="w-full border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+                className="w-full border border-slate-300 rounded-lg p-3"
                 placeholder="Seu nome"
               />
             </div>
@@ -91,7 +110,7 @@ function App() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full border border-slate-300 rounded-lg p-3"
               placeholder="seu@email.com"
             />
           </div>
@@ -106,7 +125,7 @@ function App() {
               onChange={(e) => setSenha(e.target.value)}
               required
               minLength={8}
-              className="w-full border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full border border-slate-300 rounded-lg p-3"
               placeholder="Mínimo de 8 caracteres"
             />
           </div>
@@ -120,7 +139,7 @@ function App() {
           <button
             type="submit"
             disabled={carregando}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg p-3 transition disabled:opacity-50"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg p-3 disabled:opacity-50"
           >
             {carregando
               ? "Aguarde..."
@@ -152,4 +171,3 @@ function App() {
 }
 
 export default App;
-
